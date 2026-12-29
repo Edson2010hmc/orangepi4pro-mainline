@@ -1,0 +1,12 @@
+#!/bin/sh
+# post-commit: push origin+github primeiro_plano | saida_visivel | falha=[PUSH_FALHOU] | upstream=nunca
+branch=$(git symbolic-ref --short HEAD 2>/dev/null) || exit 0
+for r in origin github; do
+  git remote get-url --push "$r" >/dev/null 2>&1 || continue
+  if git push "$r" "$branch" 2>&1; then
+    echo "[PUSH_OK] $r/$branch"
+  else
+    echo "[PUSH_FALHOU] $r/$branch" >&2
+  fi
+done
+exit 0

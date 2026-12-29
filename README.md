@@ -1,7 +1,5 @@
 # Orange Pi 4 Pro (Allwinner A733 / `sun60iw2`) — Mainline Linux 7.4 Port
 
-**English** | [简体中文](README_zh.md)
-
 [![Kernel](https://img.shields.io/badge/Linux-7.4.0--sun60i--net%2B-blue)](https://github.com/wzk4work/linux-allwinner-a733)
 [![Board](https://img.shields.io/badge/Board-Orange%20Pi%204%20Pro%20(A733)-orange)](https://github.com/wzk4work/orangepi4pro-mainline)
 [![License](https://img.shields.io/badge/License-GPL--2.0--only-green)](LICENSE)
@@ -55,7 +53,7 @@ orangepi4pro-mainline/
 | **PCIe RC** | Mainline `msi_create_parent_irq_domain` | Yes | Root bridge `1f6d:abcd (rev 01)` enumerated |
 | **Wi-Fi 6 (`wlan0`)** | In-tree `aic8800_bsp` + `aic8800_fdrv` (adapted to 7.4 `cfg80211` `nl80211_key_type`) | Yes | 5 GHz Wi-Fi 6 80 MHz HE auto-connect, 0% packet loss |
 | **Bluetooth 5.4 (`hci0`)** | `aic8800_btlpm` (`gpiod`) + `uart1` (1.5 Mbps) + 1.8 V `BLDO5/CLDO1` | Yes | Auto-attached `hci0 UP RUNNING` (HCI/LMP `0xd`), BLE scan OK |
-| **PowerVR BXM-4-64 GPU** | Mainline `drivers/gpu/drm/imagination` (`powervr.ko`) + upstream firmware + Mesa `26.1.6` | Yes | `/dev/dri/card0` + `renderD128`; `BVNC=36.56.104.183`; **Vulkan 1.2 & Zink OpenGL/GLES verified on Debian 13 (`trixie-backports` Mesa `26.1.6`)** |
+| **PowerVR BXM-4-64 GPU** | Mainline `drivers/gpu/drm/imagination` (`powervr.ko`) + upstream firmware + Mesa `26.1.6` | Yes | `/dev/dri/card0` + `renderD128`; `BVNC=36.56.104.183`; **Vulkan 1.2 & Zink OpenGL/GLES verified on Debian 13 (`trixie-backports` Mesa `26.1.6`)**. Still on the vendor `pvrsrvkm` BSP kernel instead? See [`docs/powervr-proprietary-driver.md`](docs/powervr-proprietary-driver.md) — real Vulkan 1.3 + GLES 3.2 + Xorg `glamor`, verified in production. |
 | **HDMI 2.0 + Desktop** | `sunxidrm.ko` (7.4 `atomic_create_state`) + `10-sunxi-drm.conf` | Yes | `/dev/dri/card1` (`HDMI-A-1` + `Writeback-1`), `lightdm` + `Xorg :0` + `xfce4-session` auto-start |
 | **Dual Audio + Mainline DMA** | **Mainline `sun6i-dma.ko` (`allwinner,sun60i-a733-dma`)** + `snd_soc_es8323` (ES8389@`0x10`) + `snd_soc_sunxi_*` | Yes | `card 0: sndi2s4` + `card 1: allwinner-hdmi`; playback verified with mainline `sun6i-dma`, 0 lockups |
 | **VIP9000 NPU** | `vipcore.ko` (VIPLite `2.0.3.5-AW`, `mmap_lock` write-lock fixed) | Yes | `/dev/vipcore` at 1008 MHz; `vpm_run` `sample.txt` & `yolov5.nb` PASS, **0 kernel `WARNING`** |
@@ -129,7 +127,7 @@ KERNEL_SRC=../linux-allwinner-a733 ./scripts/build-kernel.sh
 
 ## Known Limitations & Upstream Notes
 
-- **PowerVR Userspace Vulkan**: Verified end-to-end on **Debian 13 (Trixie)** with `mesa-vulkan-drivers` **`26.1.6-1~bpo13+1`** from `trixie-backports` (`PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1 vulkaninfo --summary` detects `PowerVR B-Series BXM-4-64 MC1` / `0x36104183`, and Mesa Zink runs OpenGL 2.1 / GLES 2.0 on GPU hardware with 0 kernel warnings). Note that Debian 12's Mesa `22.3.6` is too old; see [`docs/debian13-upgrade-guide.md`](docs/debian13-upgrade-guide.md).
+- **PowerVR Userspace Vulkan**: Verified end-to-end on **Debian 13 (Trixie)** with `mesa-vulkan-drivers` **`26.1.6-1~bpo13+1`** from `trixie-backports` (`PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1 vulkaninfo --summary` detects `PowerVR B-Series BXM-4-64 MC1` / `0x36104183`, and Mesa Zink runs OpenGL 2.1 / GLES 2.0 on GPU hardware with 0 kernel warnings). Note that Debian 12's Mesa `22.3.6` is too old; see [`docs/debian13-upgrade-guide.md`](docs/debian13-upgrade-guide.md). **Still on the vendor BSP kernel** (not this repo's mainline `drm/imagination`)? That open path cannot work there — use the proprietary Imagination userspace driver instead: [`docs/powervr-proprietary-driver.md`](docs/powervr-proprietary-driver.md) (real Vulkan 1.3 + GLES 3.2 + Xorg `glamor` acceleration, measured in production).
 - **Mainline `etnaviv` for NPU**: Real hardware registers on A733 report **VeriSilicon VIP9000** (`chipModel=0x9000`, `chipRevision=0x9202`, `productID=0x1000003b`). Linux 7.3.6 `etnaviv_hwdb.c` currently only covers up to `0x8000`. Use `vipcore.ko` for hardware inference today; `CONFIG_DRM_ETNAVIV=m` is already enabled for future upstream work.
 - **`sunxidrm.ko` module unloading**: Do not hot-unload `sunxidrm` at runtime (`rmmod sunxidrm`); reboot to test newly built `sunxidrm.ko`.
 - **Early-boot GPIO bank dummy regulator logs**: Non-fatal `using dummy regulator` messages for early-boot GPIO banks (`PB..PJ`, `PL/PM`) and unconnected `Goodix-TS` are intentionally left as in vendor BSP to avoid introducing early-boot probe-defer hazards before `axp8191` probes.
@@ -140,6 +138,7 @@ KERNEL_SRC=../linux-allwinner-a733 ./scripts/build-kernel.sh
 
 - Detailed Chinese porting retrospective & 16 real-world hardware/kernel pitfalls: [`docs/porting-guide.md`](docs/porting-guide.md)
 - Debian 12 → Debian 13 (Trixie) in-place upgrade, Mesa 26.1.6 PowerVR Vulkan/Zink verification & TF card cold-boot notes (CN): [`docs/debian13-upgrade-guide.md`](docs/debian13-upgrade-guide.md)
+- PowerVR BXM-4-64 proprietary (Imagination) userspace driver — for boards on the vendor `pvrsrvkm` kernel, where the open Mesa path above cannot work: [`docs/powervr-proprietary-driver.md`](docs/powervr-proprietary-driver.md)
 
 ## License
 

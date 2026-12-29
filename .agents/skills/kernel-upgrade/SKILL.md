@@ -92,4 +92,4 @@ Only after Phase 4 passes 100% AND user confirms:
 1. Back up current `/boot/orangepiEnv.txt` to `/boot/orangepiEnv.txt.bak-<old>`.
 2. Copy verified `-test` `uImage`, `uInitrd`, and `dtb` into `/boot/*-<KREL>` and update `kernel_release=<KREL>` in `/boot/orangepiEnv.txt`.
 3. Perform an **unattended cold reboot** (`sudo reboot`) and re-run `./scripts/verify-board.sh` to confirm automatic boot (including Bluetooth cold-boot `hci0 UP RUNNING`).
-4. Update `configs/orangepi4pro_defconfig`, `docs/roadmap.md`, `README.md`, `README_zh.md`, and (if requested) the user's Obsidian docs. Do NOT `git push` until asked.
+4. Update `configs/orangepi4pro_defconfig`, `docs/roadmap.md`, `README.md`, and (if requested) the user's Obsidian docs. Do NOT `git push` until asked.

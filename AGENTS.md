@@ -87,13 +87,17 @@
 ├── .env.local.example               # 机器私有配置模板（复制为 .env.local 使用）
 ├── configs/
 │   ├── orangepi4pro_defconfig       # 可复现内核配置（含策略路由/nftables/NAT/TPROXY）
-│   └── xorg/10-sunxi-drm.conf       # 双 DRM PrimaryGPU 配置
+│   ├── xorg/10-sunxi-drm.conf       # 双 DRM PrimaryGPU 配置
+│   └── vulkan/powervr_img.icd.json  # PowerVR 闭源驱动 Vulkan ICD 清单（.deb 本身不带）
 ├── oot/                             # 6 组 OOT 驱动源码（oot-{inc,dma,drm,sound,ve,vipcore}）
 ├── scripts/
 │   ├── check-upstream.sh            # 查询 kernel.org 最新版本并与当前基线对比
 │   ├── build-kernel.sh              # 编译 Image、32 位 uImage (<28 MiB)、DTB、树内模块
 │   ├── build-oot.sh                 # 按依赖顺序编译全部 OOT 模块
 │   ├── fetch-firmware.sh            # 拉取并校验官方 PowerVR 固件
+│   ├── fetch-powervr-proprietary-driver.sh  # 拉取并校验 PowerVR 闭源用户态驱动 .deb
+│   ├── apply-glamor-xorg-powervr.sh # 给指定 Xorg unit 注入 LD_LIBRARY_PATH（闭源驱动 glamor）
+│   ├── revert-glamor-xorg-powervr.sh # 还原上面那个注入
 │   ├── install-safe.sh              # 旁路安全安装（绝不改动 orangepiEnv.txt）
 │   └── verify-board.sh              # 板端冷启后全外设自动验收脚本
 ├── tools/serial/                    # Mac/Linux 宿主机串口守护与自动旁路测试工具
